@@ -1,0 +1,54 @@
+// English (MagicBook) — сгенерировано klc2xkb.py из той же .klc, что и Windows-версия
+default partial alphanumeric_keys
+xkb_symbols "basic" {
+    name[Group1] = "English (MagicBook)";
+    key <AB01> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ z, Z, Greek_OMEGA, cedilla ] };  // z Z Ω ¸
+    key <AB02> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ x, X, approxeq, ogonek ] };  // x X ≈ ˛
+    key <AB03> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ c, C, ccedilla, Ccedilla ] };  // c C ç Ç
+    key <AB04> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ v, V, radical, U25CA ] };  // v V √ ◊
+    key <AB05> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ b, B, integral, idotless ] };  // b B ∫ ı
+    key <AB06> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ n, N, dead_tilde, U02DC ] };  // n N ˜(dead) ˜
+    key <AB07> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ m, M, mu, Acircumflex ] };  // m M µ Â
+    key <AB08> { type[Group1]="FOUR_LEVEL", [ comma, less, lessthanequal, macron ] };  // , < ≤ ¯
+    key <AB09> { type[Group1]="FOUR_LEVEL", [ period, greater, greaterthanequal, breve ] };  // . > ≥ ˘
+    key <AB10> { type[Group1]="FOUR_LEVEL", [ slash, question, division, questiondown ] };  // / ? ÷ ¿
+    key <AC01> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ a, A, aring, Aring ] };  // a A å Å
+    key <AC02> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ s, S, ssharp, Iacute ] };  // s S ß Í
+    key <AC03> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ d, D, partialderivative, Icircumflex ] };  // d D ∂ Î
+    key <AC04> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ f, F, function, Idiaeresis ] };  // f F ƒ Ï
+    key <AC05> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ g, G, copyright, doubleacute ] };  // g G © ˝
+    key <AC06> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ h, H, abovedot, Oacute ] };  // h H ˙ Ó
+    key <AC07> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ j, J, U2206, Ocircumflex ] };  // j J ∆ Ô
+    key <AC08> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ k, K, U02DA, NoSymbol ] };  // k K ˚ 
+    key <AC09> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ l, L, notsign, Ograve ] };  // l L ¬ Ò
+    key <AC10> { type[Group1]="FOUR_LEVEL", [ semicolon, colon, ellipsis, Uacute ] };  // ; : … Ú
+    key <AC11> { type[Group1]="FOUR_LEVEL", [ apostrophe, quotedbl, ae, AE ] };  // ' " æ Æ
+    key <AD01> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ q, Q, oe, OE ] };  // q Q œ Œ
+    key <AD02> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ w, W, U2211, doublelowquotemark ] };  // w W ∑ „
+    key <AD03> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ e, E, dead_acute, acute ] };  // e E ´(dead) ´
+    key <AD04> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ r, R, registered, permille ] };  // r R ® ‰
+    key <AD05> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ t, T, dagger, caron ] };  // t T † ˇ
+    key <AD06> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ y, Y, yen, Aacute ] };  // y Y ¥ Á
+    key <AD07> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ u, U, dead_diaeresis, diaeresis ] };  // u U ¨(dead) ¨
+    key <AD08> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ i, I, dead_circumflex, U02C6 ] };  // i I ˆ(dead) ˆ
+    key <AD09> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ o, O, oslash, Oslash ] };  // o O ø Ø
+    key <AD10> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ p, P, Greek_pi, U220F ] };  // p P π ∏
+    key <AD11> { type[Group1]="FOUR_LEVEL", [ bracketleft, braceleft, leftdoublequotemark, rightdoublequotemark ] };  // [ { “ ”
+    key <AD12> { type[Group1]="FOUR_LEVEL", [ bracketright, braceright, leftsinglequotemark, rightsinglequotemark ] };  // ] } ‘ ’
+    key <AE01> { type[Group1]="FOUR_LEVEL", [ 1, exclam, exclamdown, U2044 ] };  // 1 ! ¡ ⁄
+    key <AE02> { type[Group1]="FOUR_LEVEL", [ 2, at, trademark, EuroSign ] };  // 2 @ ™ €
+    key <AE03> { type[Group1]="FOUR_LEVEL", [ 3, numbersign, sterling, numerosign ] };  // 3 # £ №
+    key <AE04> { type[Group1]="FOUR_LEVEL", [ 4, dollar, cent, U203A ] };  // 4 $ ¢ ›
+    key <AE05> { type[Group1]="FOUR_LEVEL", [ 5, percent, infinity, UFB01 ] };  // 5 % ∞ ﬁ
+    key <AE06> { type[Group1]="FOUR_LEVEL", [ 6, asciicircum, section, UFB02 ] };  // 6 ^ § ﬂ
+    key <AE07> { type[Group1]="FOUR_LEVEL", [ 7, ampersand, paragraph, doubledagger ] };  // 7 & ¶ ‡
+    key <AE08> { type[Group1]="FOUR_LEVEL", [ 8, asterisk, enfilledcircbullet, degree ] };  // 8 * • °
+    key <AE09> { type[Group1]="FOUR_LEVEL", [ 9, parenleft, ordfeminine, periodcentered ] };  // 9 ( ª ·
+    key <AE10> { type[Group1]="FOUR_LEVEL", [ 0, parenright, ordmasculine, singlelowquotemark ] };  // 0 ) º ‚
+    key <AE11> { type[Group1]="FOUR_LEVEL", [ minus, underscore, endash, emdash ] };  // - _ – —
+    key <AE12> { type[Group1]="FOUR_LEVEL", [ equal, plus, notequal, plusminus ] };  // = + ≠ ±
+    key <BKSL> { type[Group1]="FOUR_LEVEL", [ backslash, bar, guillemetleft, guillemetright ] };  // \ | « »
+    key <SPCE> { type[Group1]="FOUR_LEVEL", [ space, space, space, space ] };  // ␣ ␣ ␣ ␣
+    key <TLDE> { type[Group1]="FOUR_LEVEL", [ grave, asciitilde, dead_grave, grave ] };  // ` ~ `(dead) `
+    include "level3(ralt_switch)"
+};

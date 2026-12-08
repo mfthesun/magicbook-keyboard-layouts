@@ -1,0 +1,56 @@
+// Русская (MagicBook) — сгенерировано klc2xkb.py из той же .klc, что и Windows-версия
+default partial alphanumeric_keys
+xkb_symbols "basic" {
+    name[Group1] = "Русская (MagicBook)";
+    key <AB01> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_ya, Cyrillic_YA, Serbian_dje, Serbian_DJE ] };  // я Я ђ Ђ
+    key <AB02> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_che, Cyrillic_CHE, approxeq, approxeq ] };  // ч Ч ≈ ≈
+    key <AB03> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_es, Cyrillic_ES, notequal, notequal ] };  // с С ≠ ≠
+    key <AB04> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_em, Cyrillic_EM, mu, mu ] };  // м М µ µ
+    key <AB05> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_i, Cyrillic_I, Cyrillic_i, Cyrillic_I ] };  // и И и И
+    key <AB06> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_te, Cyrillic_TE, trademark, trademark ] };  // т Т ™ ™
+    key <AB07> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_softsign, Cyrillic_SOFTSIGN, asciitilde, asciitilde ] };  // ь Ь ~ ~
+    key <AB08> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ Cyrillic_be, Cyrillic_BE, lessthanequal, less ] };  // б Б ≤ <
+    key <AB09> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ Cyrillic_yu, Cyrillic_YU, greaterthanequal, greater ] };  // ю Ю ≥ >
+    key <AB10> { type[Group1]="FOUR_LEVEL", [ period, comma, question, slash ] };  // . , ? /
+    key <AC01> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_ef, Cyrillic_EF, function, function ] };  // ф Ф ƒ ƒ
+    key <AC02> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ Cyrillic_yeru, Cyrillic_YERU, U20BD, Cyrillic_YERU ] };  // ы Ы ₽ Ы
+    key <AC03> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_ve, Cyrillic_VE, Serbian_tshe, Serbian_TSHE ] };  // в В ћ Ћ
+    key <AC04> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_a, Cyrillic_A, division, division ] };  // а А ÷ ÷
+    key <AC05> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_pe, Cyrillic_PE, copyright, copyright ] };  // п П © ©
+    key <AC06> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ Cyrillic_er, Cyrillic_ER, braceright, braceleft ] };  // р Р } {
+    key <AC07> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ Cyrillic_o, Cyrillic_O, degree, enfilledcircbullet ] };  // о О ° •
+    key <AC08> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_el, Cyrillic_EL, Cyrillic_lje, Cyrillic_LJE ] };  // л Л љ Љ
+    key <AC09> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_de, Cyrillic_DE, U2206, U2206 ] };  // д Д ∆ ∆
+    key <AC10> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_zhe, Cyrillic_ZHE, ellipsis, ellipsis ] };  // ж Ж … …
+    key <AC11> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_e, Cyrillic_E, Cyrillic_e, Cyrillic_E ] };  // э Э э Э
+    key <AD01> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_shorti, Cyrillic_SHORTI, Cyrillic_je, Cyrillic_JE ] };  // й Й ј Ј
+    key <AD02> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_tse, Cyrillic_TSE, Cyrillic_dzhe, Cyrillic_DZHE ] };  // ц Ц џ Џ
+    key <AD03> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_u, Cyrillic_U, Macedonia_kje, Macedonia_KJE ] };  // у У ќ Ќ
+    key <AD04> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_ka, Cyrillic_KA, registered, registered ] };  // к К ® ®
+    key <AD05> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_ie, Cyrillic_IE, dagger, dagger ] };  // е Е † †
+    key <AD06> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_en, Cyrillic_EN, Cyrillic_nje, Cyrillic_NJE ] };  // н Н њ Њ
+    key <AD07> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_ghe, Cyrillic_GHE, Macedonia_gje, Macedonia_GJE ] };  // г Г ѓ Ѓ
+    key <AD08> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_sha, Cyrillic_SHA, Macedonia_dse, Macedonia_DSE ] };  // ш Ш ѕ Ѕ
+    key <AD09> { type[Group1]="FOUR_LEVEL_ALPHABETIC", [ Cyrillic_shcha, Cyrillic_SHCHA, Byelorussian_shortu, Byelorussian_SHORTU ] };  // щ Щ ў Ў
+    key <AD10> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ Cyrillic_ze, Cyrillic_ZE, leftsinglequotemark, rightsinglequotemark ] };  // з З ‘ ’
+    key <AD11> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ Cyrillic_ha, Cyrillic_HA, leftdoublequotemark, rightdoublequotemark ] };  // х Х “ ”
+    key <AD12> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ Cyrillic_hardsign, Cyrillic_HARDSIGN, doublelowquotemark, leftdoublequotemark ] };  // ъ Ъ „ “
+    key <AE01> { type[Group1]="FOUR_LEVEL", [ 1, exclam, section, plusminus ] };  // 1 ! § ±
+    key <AE02> { type[Group1]="FOUR_LEVEL", [ 2, quotedbl, at, quotedbl ] };  // 2 " @ "
+    key <AE03> { type[Group1]="FOUR_LEVEL", [ 3, numerosign, numbersign, sterling ] };  // 3 № # £
+    key <AE04> { type[Group1]="FOUR_LEVEL", [ 4, percent, dollar, EuroSign ] };  // 4 % $ €
+    key <AE05> { type[Group1]="FOUR_LEVEL", [ 5, colon, percent, infinity ] };  // 5 : % ∞
+    key <AE06> { type[Group1]="FOUR_LEVEL", [ 6, comma, asciicircum, notsign ] };  // 6 , ^ ¬
+    key <AE07> { type[Group1]="FOUR_LEVEL", [ 7, period, ampersand, paragraph ] };  // 7 . & ¶
+    key <AE08> { type[Group1]="FOUR_LEVEL", [ 8, semicolon, asterisk, radical ] };  // 8 ; * √
+    key <AE09> { type[Group1]="FOUR_LEVEL", [ 9, parenleft, parenleft, apostrophe ] };  // 9 ( ( '
+    key <AE10> { type[Group1]="FOUR_LEVEL", [ 0, parenright, parenright, grave ] };  // 0 ) ) `
+    key <AE11> { type[Group1]="FOUR_LEVEL", [ minus, underscore, endash, emdash ] };  // - _ – —
+    key <AE12> { type[Group1]="FOUR_LEVEL", [ equal, plus, guillemetleft, guillemetright ] };  // = + « »
+    key <BKSL> { type[Group1]="FOUR_LEVEL_SEMIALPHABETIC", [ Cyrillic_io, Cyrillic_IO, backslash, bar ] };  // ё Ё \ |
+    key <LSGT> { type[Group1]="FOUR_LEVEL", [ bracketright, bracketleft, section, plusminus ] };  // ] [ § ±
+    key <SPCE> { type[Group1]="FOUR_LEVEL", [ space, space, nobreakspace, nobreakspace ] };  // ␣ ␣    
+    key <TLDE> { type[Group1]="FOUR_LEVEL", [ greater, less, bracketright, bracketleft ] };  // > < ] [
+    include "kpdl(comma)"
+    include "level3(ralt_switch)"
+};

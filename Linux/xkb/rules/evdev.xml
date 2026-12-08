@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE xkbConfigRegistry SYSTEM "xkb.dtd">
+<xkbConfigRegistry version="1.1">
+  <modelList/>
+  <layoutList>
+    <layout>
+      <configItem>
+        <name>ru_magicbook</name>
+        <shortDescription>ru</shortDescription>
+        <description>Русская (MagicBook)</description>
+        <languageList><iso639Id>rus</iso639Id></languageList>
+      </configItem>
+    </layout>
+    <layout>
+      <configItem>
+        <name>us_magicbook</name>
+        <shortDescription>en</shortDescription>
+        <description>English (MagicBook)</description>
+        <languageList><iso639Id>eng</iso639Id></languageList>
+      </configItem>
+    </layout>
+  </layoutList>
+  <optionList/>
+</xkbConfigRegistry>

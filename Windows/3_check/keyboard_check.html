@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка раскладок MagicBook</title>
+<script src="dump.js" onerror="window.LAYOUT_DUMP = window.LAYOUT_DUMP || null"></script>
+<style>
+:root {
+  --bg: #f6f6f4; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #d9d8d2;
+  --key: #fbfbfa; --key-edge: #cfcec8; --accent: #2f6fdf; --ok: #1f8a4c; --bad: #c8372d; --warn: #b7791f;
+  --ok-bg: #e3f4ea; --bad-bg: #fbe4e1; --warn-bg: #fbf0dc; --sel: #dbe7fb;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1b1b1a; --panel: #242423; --ink: #ecebe6; --muted: #9b9a94; --line: #3a3a38;
+    --key: #2e2e2c; --key-edge: #454542; --accent: #7aa7ff; --ok: #5cc98a; --bad: #ff7a6e; --warn: #e3b25a;
+    --ok-bg: #1f3a2a; --bad-bg: #4a2522; --warn-bg: #43361d; --sel: #26395c; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 "Segoe UI", system-ui, sans-serif; }
+header { padding: 18px 24px 8px; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+.sub { color: var(--muted); font-size: 13px; }
+nav { display: flex; gap: 4px; padding: 0 24px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+nav button { border: 0; background: none; color: var(--muted); padding: 10px 14px; font: inherit; cursor: pointer; border-bottom: 2px solid transparent; }
+nav button.on { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+main { padding: 18px 24px 40px; max-width: 1260px; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+select, input[type=text], textarea { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+.btn { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn.okb.on { background: var(--ok-bg); border-color: var(--ok); }
+.btn.badb.on { background: var(--bad-bg); border-color: var(--bad); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; background: var(--panel); color: var(--muted); padding: 5px 10px; font: inherit; cursor: pointer; }
+.seg button.on { background: var(--sel); color: var(--ink); }
+.card { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .grid2 { grid-template-columns: 1fr; } }
+
+.kbd { display: flex; flex-direction: column; gap: 5px; padding: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
+.krow { display: flex; gap: 5px; }
+.key { position: relative; flex: 0 0 auto; width: 52px; height: 54px; border-radius: 7px; background: var(--key); border: 1px solid var(--key-edge);
+  box-shadow: 0 1px 0 var(--key-edge); cursor: pointer; font-size: 15px; user-select: none; }
+.key.mod { color: var(--muted); font-size: 11px; cursor: default; display: flex; align-items: flex-end; padding: 5px 7px; }
+.key .g { position: absolute; line-height: 1; }
+.key .g.b { left: 7px; bottom: 7px; font-size: 17px; }
+.key .g.s { left: 7px; top: 6px; }
+.key .g.a { right: 7px; bottom: 7px; color: var(--accent); font-size: 13px; }
+.key .g.sa { right: 7px; top: 6px; color: var(--accent); font-size: 13px; }
+.key .g.dead { color: var(--warn); font-weight: 700; }
+.key .sc { position: absolute; left: 50%; bottom: 1px; transform: translateX(-50%); font-size: 9px; color: var(--muted); opacity: .6; }
+.key.diff { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+.key.m-ok { background: var(--ok-bg); }
+.key.m-bad { background: var(--bad-bg); }
+.key.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+.key.t-ok { background: var(--ok-bg); }
+.key.t-bad { background: var(--bad-bg); }
+.key.t-dead { background: var(--warn-bg); }
+.key.flash { outline: 3px solid var(--accent); }
+.key.iso { border-style: dashed; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; border: 1px solid var(--key-edge); }
+
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+td.c { font-size: 16px; }
+.cp { color: var(--muted); font-size: 10px; font-family: ui-monospace, Consolas, monospace; }
+.okt { color: var(--ok); } .badt { color: var(--bad); } .warnt { color: var(--warn); }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; }
+.pill.ok { background: var(--ok-bg); color: var(--ok); } .pill.bad { background: var(--bad-bg); color: var(--bad); } .pill.warn { background: var(--warn-bg); color: var(--warn); }
+#livebox { display: block; width: 100%; resize: none; font-size: 22px; border: 2px dashed var(--line); border-radius: 10px; padding: 14px; text-align: center; color: var(--ink); background: var(--panel); outline: none; margin-bottom: 12px; }
+#livebox:focus { border-color: var(--accent); color: var(--ink); background: var(--sel); }
+#lastkey { font-size: 14px; min-height: 48px; }
+.big { font-size: 28px; }
+pre { white-space: pre-wrap; font: 12px/1.4 ui-monospace, Consolas, monospace; background: var(--bg); padding: 10px; border-radius: 6px; max-height: 360px; overflow: auto; }
+.hide { display: none !important; }
+.dgrp { margin: 10px 0 14px; }
+.dgrp h4 { margin: 0 0 6px; font-size: 15px; }
+.dgrp h4 .k { display: inline-block; border: 1px solid var(--key-edge); border-radius: 5px; padding: 0 6px; background: var(--key); font-weight: 600; }
+.tiles { display: flex; flex-wrap: wrap; gap: 6px; }
+.tile { min-width: 66px; padding: 5px 8px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); text-align: center; font-size: 13px; line-height: 1.25; }
+.tile b { font-size: 18px; font-weight: 600; }
+.tile .how { display: block; color: var(--muted); font-size: 11px; }
+.tile.ok { background: var(--ok-bg); border-color: var(--ok); }
+.tile.bad { background: var(--bad-bg); border-color: var(--bad); }
+.note { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Проверка раскладок MagicBook</h1>
+  <div class="sub" id="srcline"></div>
+</header>
+<nav id="tabs">
+  <button data-tab="engr" class="on">1. Гравировка</button>
+  <button data-tab="live">2. Живой тест</button>
+  <button data-tab="win">3. Отчёт системы</button>
+  <button data-tab="out">4. Сохранить результат</button>
+</nav>
+<main>
+  <div class="card hide" id="loadcard">
+    <b>Отчёта проверки пока нет — это нормально.</b> Раскладки уже встроены в страницу: сверка с гравировкой
+    и живой тест работают сразу, в Windows и в Linux. Чтобы добавить вкладку «Отчёт системы» (что на самом деле
+    выдаёт установленная раскладка, клавиша за клавишей), запустите проверку — она откроет эту страницу уже с отчётом:
+    <ul style="margin:6px 0 0">
+      <li><b>Windows:</b> <code>Windows\3_check\run_test.cmd</code></li>
+      <li><b>Linux:</b> <code>./check.sh</code> в папке <code>Linux</code></li>
+    </ul>
+    <details style="margin-top:8px"><summary class="note">Проверить другие файлы .klc</summary>
+      <div class="row" style="margin-top:8px"><input type="file" id="klcfiles" accept=".klc" multiple></div></details>
+  </div>
+
+  <div class="row">
+    <label>Раскладка: <select id="layoutSel"></select></label>
+    <span id="layoutBadge"></span>
+  </div>
+
+  <!-- 1. Гравировка -->
+  <section id="tab-engr">
+    <p class="note">Сравни каждую клавишу с тем, что нарисовано на клавиатуре. Нажми на клавишу на схеме, чтобы отметить
+      «совпадает» или «не совпадает» и записать, что должно быть. Слева — обычный слой и Shift, справа синим — правый Alt и Shift+правый Alt
+      (на клавишах их обычно не рисуют, это для справки). Оранжевым — мёртвые клавиши.</p>
+    <div class="row">
+      <span class="seg" id="srcSeg"><button data-src="act" class="on" id="srcAct">Как работает в системе</button><button data-src="exp">Как задумано (.klc)</button></span>
+      <button class="btn" id="markAllOk" title="Отметить все ещё не отмеченные клавиши как совпадающие">Остальные совпадают</button>
+      <span class="note" id="markCount"></span>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="kbd" id="kbdEngr"></div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--ok-bg)"></i>совпадает с гравировкой</span>
+          <span><i class="sw" style="background:var(--bad-bg)"></i>не совпадает</span>
+          <span><i class="sw" style="box-shadow:0 0 0 1px var(--bad);border-color:var(--bad)"></i>система выдаёт не то, что задумано</span>
+        </div>
+      </div>
+      <div class="card" id="keyPanel"><span class="note">Выбери клавишу на схеме.</span></div>
+    </div>
+  </section>
+
+  <!-- 2. Живой тест -->
+  <section id="tab-live" class="hide">
+    <p class="note">Переключись на выбранную раскладку (Windows: Win+Пробел, Ubuntu: Super+Пробел), щёлкни в рамку и нажимай клавиши во всех слоях:
+      просто, с Shift, с правым Alt, с Shift+правым Alt, и то же с включённым Caps Lock. Страница сравнивает то, что пришло от системы,
+      с ожидаемым. Для мёртвых клавиш нажми после них букву — проверится и сочетание.
+      <span id="linuxCapsNote" class="hide"><br>Linux: CapsLock вместе с правым Alt меняет регистр букв (ј→Ј, å→Å) — это особенность Linux, страница считает это верным.</span></p>
+    <textarea id="livebox" rows="2" placeholder="Щёлкни сюда и печатай" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+    <div class="row">
+      <span>Показывать слой:</span>
+      <span class="seg" id="liveLayerSeg"></span>
+      <button class="btn" id="liveReset">Сбросить результаты этой раскладки</button>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="kbd" id="kbdLive"></div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--ok-bg)"></i>проверено, верно</span>
+          <span><i class="sw" style="background:var(--bad-bg)"></i>пришёл другой символ</span>
+          <span><i class="sw" style="background:var(--warn-bg)"></i>мёртвая клавиша сработала</span>
+        </div>
+      </div>
+      <div class="card">
+        <div id="lastkey" class="note">Последнее нажатие появится здесь.</div>
+        <hr style="border:0;border-top:1px solid var(--line)">
+        <div id="liveStats"></div>
+      </div>
+    </div>
+    <div class="card" id="deadCard">
+      <b>Мёртвые клавиши — что пройти</b>
+      <ol class="note" style="margin:6px 0 10px; padding-left:20px">
+        <li>Нажми <b>правый Alt + клавишу</b> из заголовка группы (например, правый Alt + E). На экране ничего не появится — так и должно быть.</li>
+        <li><b>Отпусти обе клавиши</b>, в том числе правый Alt. Если Alt остаётся зажатым, вторая клавиша даст символ правого Alt, а не букву.</li>
+        <li>Нажми <b>букву из плитки</b> (для заглавной — с Shift) или пробел. Должен появиться символ после стрелки.</li>
+      </ol>
+      <div class="row" style="align-items:flex-start">
+        <textarea id="deadBox" rows="2" style="flex:1; min-width:260px; font-size:20px" placeholder="Набирай сочетания сюда подряд, например: правый Alt+E, отпустить, e → é"></textarea>
+        <button class="btn" id="deadClear">Очистить поле</button>
+      </div>
+      <div class="note" style="margin:-4px 0 8px">Страница смотрит, какие буквы появились в этом поле, и отмечает их плитки зелёным — неважно, как браузер сообщает о нажатиях. Порядок любой.</div>
+      <div id="deadGuide"></div>
+      <div class="legend"><span><i class="sw"></i>ещё не проверено</span><span><i class="sw" style="background:var(--ok-bg)"></i>верно</span><span><i class="sw" style="background:var(--bad-bg)"></i>пришло не то</span></div>
+    </div>
+    <div class="card"><b>Ошибки живого теста</b><div id="liveErrors" class="note">Пока нет.</div></div>
+  </section>
+
+  <!-- 3. Отчёт системы -->
+  <section id="tab-win" class="hide">
+    <div class="card" id="winSummary"></div>
+    <div class="card"><b>Отличия: <span class="osn">система</span> против .klc</b><div id="winDiffs"></div></div>
+    <div class="card"><b>Мёртвые клавиши</b><div id="winDead"></div></div>
+    <div class="card"><b>Журнал скрипта</b><pre id="winLog"></pre></div>
+  </section>
+
+  <!-- 4. Сохранить -->
+  <section id="tab-out" class="hide">
+    <div class="card">
+      <p>Сохрани результат и пришли файл (в Windows — вместе с архивом <code>report_….zip</code>, который сделал скрипт).
+        По ним можно будет поправить .klc и пересобрать раскладку.</p>
+      <label class="note">Общий комментарий (что ещё показалось странным при обычной работе):</label>
+      <textarea id="generalNote" rows="4" style="width:100%;margin:6px 0 10px"></textarea>
+      <div class="row">
+        <button class="btn primary" id="saveJson">Скачать keyboard_check_result.json</button>
+        <button class="btn" id="copyText">Скопировать краткую сводку</button>
+        <span id="copyMsg" class="note"></span>
+      </div>
+      <pre id="summaryText"></pre>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+'use strict';
+
+// ---------- клавиатура Honor MagicBook Pro 16 (ANSI) ----------
+const ROWS = [
+  [['29'], ['02'], ['03'], ['04'], ['05'], ['06'], ['07'], ['08'], ['09'], ['0A'], ['0B'], ['0C'], ['0D'], ['backspace', 80]],
+  [['tab', 80], ['10'], ['11'], ['12'], ['13'], ['14'], ['15'], ['16'], ['17'], ['18'], ['19'], ['1A'], ['1B'], ['2B']],
+  [['caps lock', 96], ['1E'], ['1F'], ['20'], ['21'], ['22'], ['23'], ['24'], ['25'], ['26'], ['27'], ['28'], ['enter', 93]],
+  [['shift', 125], ['2C'], ['2D'], ['2E'], ['2F'], ['30'], ['31'], ['32'], ['33'], ['34'], ['35'], ['shift', 125]],
+  [['ctrl', 60], ['fn', 52], ['win', 52], ['alt', 60], ['39', 290], ['alt', 60], ['menu', 52], ['ctrl', 60]]
+];
+const CODE2SC = { Backquote: '29', Digit1: '02', Digit2: '03', Digit3: '04', Digit4: '05', Digit5: '06', Digit6: '07', Digit7: '08', Digit8: '09', Digit9: '0A', Digit0: '0B',
+  Minus: '0C', Equal: '0D', KeyQ: '10', KeyW: '11', KeyE: '12', KeyR: '13', KeyT: '14', KeyY: '15', KeyU: '16', KeyI: '17', KeyO: '18', KeyP: '19',
+  BracketLeft: '1A', BracketRight: '1B', Backslash: '2B', KeyA: '1E', KeyS: '1F', KeyD: '20', KeyF: '21', KeyG: '22', KeyH: '23', KeyJ: '24', KeyK: '25', KeyL: '26',
+  Semicolon: '27', Quote: '28', KeyZ: '2C', KeyX: '2D', KeyC: '2E', KeyV: '2F', KeyB: '30', KeyN: '31', KeyM: '32', Comma: '33', Period: '34', Slash: '35',
+  Space: '39', IntlBackslash: '56' };
+const LAYERS = ['base', 'shift', 'altgr', 'shiftaltgr', 'caps', 'capsshift', 'capsaltgr', 'capsshiftaltgr'];
+const LT = { base: 'обычный', shift: 'Shift', altgr: 'прав.Alt', shiftaltgr: 'Shift+прав.Alt', caps: 'CapsLock', capsshift: 'CapsLock+Shift',
+  capsaltgr: 'CapsLock+прав.Alt', capsshiftaltgr: 'CapsLock+Shift+прав.Alt', ctrl: 'Ctrl', ctrlshift: 'Ctrl+Shift', VK: 'код клавиши' };
+
+// ---------- состояние ----------
+const STORE = 'magicbookLayoutCheck.v3';
+let dump = window.LAYOUT_DUMP || null;
+// Эталон — те же .klc, из которых собраны раскладки для Windows и Linux
+const EMBEDDED_KLC = [{"file": "Russian_MagicBook.klc", "text": "KBD\trumagic\t\"Russian (MagicBook)\"\n\nCOPYRIGHT\t\"(c) 2026 Denis Yakovlev\"\n\nCOMPANY\t\"Denis Yakovlev\"\n\nLOCALENAME\t\"ru-RU\"\n\nLOCALEID\t\"00000419\"\n\nVERSION\t1.0\n\nSHIFTSTATE\n\n0\t//Column 4\n1\t//Column 5 : Shft\n2\t//Column 6 :       Ctrl\n6\t//Column 7 :       Ctrl Alt\n7\t//Column 8 : Shft  Ctrl Alt\n\nLAYOUT\t\t;an extra '@' at the end is a dead key\n\n//SC\tVK_\t\tCap\t0\t1\t2\t6\t7\n//--\t----\t\t----\t----\t----\t----\t----\t----\n\n02\t1\t\t0\t0031\t0021\t-1\t00a7\t00b1\t// 1, !, §, ±\n03\t2\t\t0\t0032\t0022\t-1\t0040\t0022\t// 2, \"\n04\t3\t\t0\t0033\t2116\t-1\t0023\t00a3\t// 3, №\n05\t4\t\t0\t0034\t0025\t-1\t0024\t20ac\t// 4, %\n06\t5\t\t0\t0035\t003a\t-1\t0025\t221e\t// 5, :\n07\t6\t\t0\t0036\t002c\t-1\t005e\t00ac\t// 6, ,\n08\t7\t\t0\t0037\t002e\t-1\t0026\t00b6\t// 7, .\n09\t8\t\t0\t0038\t003b\t-1\t002a\t221a\t// 8, ;\n0a\t9\t\t0\t0039\t0028\t-1\t0028\t0027\t// 9, (\n0b\t0\t\t0\t0030\t0029\t-1\t0029\t0060\t// 0, )\n0c\tOEM_MINUS\t\t0\t002d\t005f\t-1\t2013\t2014\t// -, _\n0d\tOEM_PLUS\t\t0\t003d\t002b\t-1\t00ab\t00bb\t// =, +\n10\tQ\t\t1\t0439\t0419\t-1\t0458\t0408\t// й, Й\n11\tW\t\t1\t0446\t0426\t-1\t045f\t040f\t// ц, Ц\n12\tE\t\t1\t0443\t0423\t-1\t045c\t040c\t// у, У\n13\tR\t\t1\t043a\t041a\t-1\t00ae\t00ae\t// к, К\n14\tT\t\t1\t0435\t0415\t-1\t2020\t2020\t// е, Е\n15\tY\t\t1\t043d\t041d\t-1\t045a\t040a\t// н, Н\n16\tU\t\t1\t0433\t0413\t-1\t0453\t0403\t// г, Г\n17\tI\t\t1\t0448\t0428\t-1\t0455\t0405\t// ш, Ш\n18\tO\t\t1\t0449\t0429\t-1\t045e\t040e\t// щ, Щ\n19\tP\t\t1\t0437\t0417\t-1\t2018\t2019\t// з, З\n1a\tOEM_4\t\t1\t0445\t0425\t001b\t201c\t201d\t// х, Х\n1b\tOEM_6\t\t1\t044a\t042a\t001d\t201e\t201c\t// ъ, Ъ\n1e\tA\t\t1\t0444\t0424\t-1\t0192\t0192\t// ф, Ф\n1f\tS\t\t1\t044b\t042b\t-1\t20bd\t042b\t// ы, Ы\n20\tD\t\t1\t0432\t0412\t-1\t045b\t040b\t// в, В\n21\tF\t\t1\t0430\t0410\t-1\t00f7\t00f7\t// а, А\n22\tG\t\t1\t043f\t041f\t-1\t00a9\t00a9\t// п, П\n23\tH\t\t1\t0440\t0420\t-1\t007d\t007b\t// р, Р\n24\tJ\t\t1\t043e\t041e\t-1\t00b0\t2022\t// о, О\n25\tK\t\t1\t043b\t041b\t-1\t0459\t0409\t// л, Л\n26\tL\t\t1\t0434\t0414\t-1\t2206\t2206\t// д, Д\n27\tOEM_1\t\t1\t0436\t0416\t-1\t2026\t2026\t// ж, Ж\n28\tOEM_7\t\t1\t044d\t042d\t-1\t044d\t042d\t// э, Э\n29\tOEM_3\t\t0\t003e\t003c\t-1\t005d\t005b\t// >, <\n2b\tOEM_5\t\t1\t0451\t0401\t001c\t005c\t007c\t// ё, Ё\n2c\tZ\t\t1\t044f\t042f\t-1\t0452\t0402\t// я, Я\n2d\tX\t\t1\t0447\t0427\t-1\t2248\t2248\t// ч, Ч\n2e\tC\t\t1\t0441\t0421\t-1\t2260\t2260\t// с, С\n2f\tV\t\t1\t043c\t041c\t-1\t00b5\t00b5\t// м, М\n30\tB\t\t1\t0438\t0418\t-1\t0438\t0418\t// и, И\n31\tN\t\t1\t0442\t0422\t-1\t2122\t2122\t// т, Т\n32\tM\t\t1\t044c\t042c\t-1\t007e\t007e\t// ь, Ь\n33\tOEM_COMMA\t\t1\t0431\t0411\t-1\t2264\t003c\t// б, Б\n34\tOEM_PERIOD\t\t1\t044e\t042e\t-1\t2265\t003e\t// ю, Ю\n35\tOEM_2\t\t0\t002e\t002c\t-1\t003f\t002f\t// ., ,, ?, /\n39\tSPACE\t\t0\t0020\t0020\t0020\t00a0\t00a0\t//  ,  \n56\tOEM_102\t\t0\t005d\t005b\t001c\t00a7\t00b1\t// ], [\n53\tDECIMAL\t\t0\t002c\t002c\t-1\t-1\t-1\t// ,, ,\n\nKEYNAME\n\n01\tEsc\n0e\tBackspace\n0f\tTab\n1c\tEnter\n1d\tCtrl\n2a\tShift\n36\t\"Right Shift\"\n37\t\"Num *\"\n38\tAlt\n39\tSpace\n3a\t\"Caps Lock\"\n3b\tF1\n3c\tF2\n3d\tF3\n3e\tF4\n3f\tF5\n40\tF6\n41\tF7\n42\tF8\n43\tF9\n44\tF10\n45\tPause\n46\t\"Scroll Lock\"\n47\t\"Num 7\"\n48\t\"Num 8\"\n49\t\"Num 9\"\n4a\t\"Num -\"\n4b\t\"Num 4\"\n4c\t\"Num 5\"\n4d\t\"Num 6\"\n4e\t\"Num +\"\n4f\t\"Num 1\"\n50\t\"Num 2\"\n51\t\"Num 3\"\n52\t\"Num 0\"\n53\t\"Num Del\"\n54\t\"Sys Req\"\n57\tF11\n58\tF12\n7c\tF13\n7d\tF14\n7e\tF15\n7f\tF16\n80\tF17\n81\tF18\n82\tF19\n83\tF20\n84\tF21\n85\tF22\n86\tF23\n87\tF24\n\nKEYNAME_EXT\n\n1c\t\"Num Enter\"\n1d\t\"Right Ctrl\"\n35\t\"Num /\"\n37\t\"Prnt Scrn\"\n38\t\"Right Alt\"\n45\t\"Num Lock\"\n46\tBreak\n47\tHome\n48\tUp\n49\t\"Page Up\"\n4b\tLeft\n4d\tRight\n4f\tEnd\n50\tDown\n51\t\"Page Down\"\n52\tInsert\n53\tDelete\n54\t<00>\n56\tHelp\n5b\t\"Left Windows\"\n5c\t\"Right Windows\"\n5d\tApplication\n\nDESCRIPTIONS\n\n0409\tRussian (MagicBook)\n0419\tРусская (MagicBook)\n\nLANGUAGENAMES\n\n0409\tRussian (Russia)\n0419\tРусский (Россия)\n\nENDKBD\n"}, {"file": "English_MagicBook.klc", "text": "KBD\tusmagic\t\"English (MagicBook)\"\n\nCOPYRIGHT\t\"(c) 2026 Denis Yakovlev\"\n\nCOMPANY\t\"Denis Yakovlev\"\n\nLOCALENAME\t\"en-US\"\n\nLOCALEID\t\"00000409\"\n\nVERSION\t1.0\n\nSHIFTSTATE\n\n0\t//Column 4\n1\t//Column 5 : Shft\n2\t//Column 6 :       Ctrl\n3\t//Column 7 : Shft  Ctrl\n6\t//Column 8 :       Ctrl Alt\n7\t//Column 9 : Shft  Ctrl Alt\n\nLAYOUT\t\t;an extra '@' at the end is a dead key\n\n//SC\tVK_\t\tCap\t0\t1\t2\t3\t6\t7\n//--\t----\t\t----\t----\t----\t----\t----\t----\t----\n\n29\tOEM_3\t\t0\t0060\t007e\t-1\t-1\t0060@\t0060\t// ` ~ `@ `\n02\t1\t\t0\t0031\t0021\t-1\t-1\t00a1\t2044\t// 1 ! ¡ ⁄\n03\t2\t\t0\t0032\t0040\t-1\t-1\t2122\t20ac\t// 2 @ ™ €\n04\t3\t\t0\t0033\t0023\t-1\t-1\t00a3\t2116\t// 3 # £ ‹\n05\t4\t\t0\t0034\t0024\t-1\t-1\t00a2\t203a\t// 4 $ ¢ ›\n06\t5\t\t0\t0035\t0025\t-1\t-1\t221e\tfb01\t// 5 % ∞ ﬁ\n07\t6\t\t0\t0036\t005e\t-1\t001e\t00a7\tfb02\t// 6 ^ § ﬂ\n08\t7\t\t0\t0037\t0026\t-1\t-1\t00b6\t2021\t// 7 & ¶ ‡\n09\t8\t\t0\t0038\t002a\t-1\t-1\t2022\t00b0\t// 8 * • °\n0a\t9\t\t0\t0039\t0028\t-1\t-1\t00aa\t00b7\t// 9 ( ª ·\n0b\t0\t\t0\t0030\t0029\t-1\t-1\t00ba\t201a\t// 0 ) º ‚\n0c\tOEM_MINUS\t\t0\t002d\t005f\t-1\t001f\t2013\t2014\t// - _ – —\n0d\tOEM_PLUS\t\t0\t003d\t002b\t-1\t-1\t2260\t00b1\t// = + ≠ ±\n10\tQ\t\t1\t0071\t0051\t-1\t-1\t0153\t0152\t// q Q œ Œ\n11\tW\t\t1\t0077\t0057\t-1\t-1\t2211\t201e\t// w W ∑ „\n12\tE\t\t1\t0065\t0045\t-1\t-1\t00b4@\t00b4\t// e E ´@ ´\n13\tR\t\t1\t0072\t0052\t-1\t-1\t00ae\t2030\t// r R ® ‰\n14\tT\t\t1\t0074\t0054\t-1\t-1\t2020\t02c7\t// t T † ˇ\n15\tY\t\t1\t0079\t0059\t-1\t-1\t00a5\t00c1\t// y Y ¥ Á\n16\tU\t\t1\t0075\t0055\t-1\t-1\t00a8@\t00a8\t// u U ¨@ ¨\n17\tI\t\t1\t0069\t0049\t-1\t-1\t02c6@\t02c6\t// i I ˆ@ ˆ\n18\tO\t\t1\t006f\t004f\t-1\t-1\t00f8\t00d8\t// o O ø Ø\n19\tP\t\t1\t0070\t0050\t-1\t-1\t03c0\t220f\t// p P π ∏\n1a\tOEM_4\t\t0\t005b\t007b\t001b\t-1\t201c\t201d\t// [ { “ ”\n1b\tOEM_6\t\t0\t005d\t007d\t001d\t-1\t2018\t2019\t// ] } ‘ ’\n2b\tOEM_5\t\t0\t005c\t007c\t001c\t-1\t00ab\t00bb\t// \\ | « »\n1e\tA\t\t1\t0061\t0041\t-1\t-1\t00e5\t00c5\t// a A å Å\n1f\tS\t\t1\t0073\t0053\t-1\t-1\t00df\t00cd\t// s S ß Í\n20\tD\t\t1\t0064\t0044\t-1\t-1\t2202\t00ce\t// d D ∂ Î\n21\tF\t\t1\t0066\t0046\t-1\t-1\t0192\t00cf\t// f F ƒ Ï\n22\tG\t\t1\t0067\t0047\t-1\t-1\t00a9\t02dd\t// g G © ˝\n23\tH\t\t1\t0068\t0048\t-1\t-1\t02d9\t00d3\t// h H ˙ Ó\n24\tJ\t\t1\t006a\t004a\t-1\t-1\t2206\t00d4\t// j J ∆ Ô\n25\tK\t\t1\t006b\t004b\t-1\t-1\t02da\t-1\t// k K ˚ \n26\tL\t\t1\t006c\t004c\t-1\t-1\t00ac\t00d2\t// l L ¬ Ò\n27\tOEM_1\t\t0\t003b\t003a\t-1\t-1\t2026\t00da\t// ; : … Ú\n28\tOEM_7\t\t0\t0027\t0022\t-1\t-1\t00e6\t00c6\t// ' \" æ Æ\n2c\tZ\t\t1\t007a\t005a\t-1\t-1\t03a9\t00b8\t// z Z Ω ¸\n2d\tX\t\t1\t0078\t0058\t-1\t-1\t2248\t02db\t// x X ≈ ˛\n2e\tC\t\t1\t0063\t0043\t-1\t-1\t00e7\t00c7\t// c C ç Ç\n2f\tV\t\t1\t0076\t0056\t-1\t-1\t221a\t25ca\t// v V √ ◊\n30\tB\t\t1\t0062\t0042\t-1\t-1\t222b\t0131\t// b B ∫ ı\n31\tN\t\t1\t006e\t004e\t-1\t-1\t02dc@\t02dc\t// n N ˜@ ˜\n32\tM\t\t1\t006d\t004d\t-1\t-1\t00b5\t00c2\t// m M µ Â\n33\tOEM_COMMA\t\t0\t002c\t003c\t-1\t-1\t2264\t00af\t// , < ≤ ¯\n34\tOEM_PERIOD\t\t0\t002e\t003e\t-1\t-1\t2265\t02d8\t// . > ≥ ˘\n35\tOEM_2\t\t0\t002f\t003f\t-1\t-1\t00f7\t00bf\t// / ? ÷ ¿\n39\tSPACE\t\t0\t0020\t0020\t0020\t-1\t0020\t0020\t//        \n53\tDECIMAL\t\t0\t002e\t002e\t-1\t-1\t-1\t-1\t// . .  \n\nDEADKEY\t0060\n\n0061\t00e0\t// a -> à\n0065\t00e8\t// e -> è\n0069\t00ec\t// i -> ì\n006f\t00f2\t// o -> ò\n0075\t00f9\t// u -> ù\n0079\t1ef3\t// y -> ỳ\n006e\t01f9\t// n -> ǹ\n0041\t00c0\t// A -> À\n0045\t00c8\t// E -> È\n0049\t00cc\t// I -> Ì\n004f\t00d2\t// O -> Ò\n0055\t00d9\t// U -> Ù\n0059\t1ef2\t// Y -> Ỳ\n004e\t01f8\t// N -> Ǹ\n0020\t0060\t// space -> `\n\nDEADKEY\t00b4\n\n0061\t00e1\t// a -> á\n0065\t00e9\t// e -> é\n0069\t00ed\t// i -> í\n006f\t00f3\t// o -> ó\n0075\t00fa\t// u -> ú\n0079\t00fd\t// y -> ý\n006e\t0144\t// n -> ń\n0063\t0107\t// c -> ć\n0041\t00c1\t// A -> Á\n0045\t00c9\t// E -> É\n0049\t00cd\t// I -> Í\n004f\t00d3\t// O -> Ó\n0055\t00da\t// U -> Ú\n0059\t00dd\t// Y -> Ý\n004e\t0143\t// N -> Ń\n0043\t0106\t// C -> Ć\n0020\t00b4\t// space -> ´\n\nDEADKEY\t00a8\n\n0061\t00e4\t// a -> ä\n0065\t00eb\t// e -> ë\n0069\t00ef\t// i -> ï\n006f\t00f6\t// o -> ö\n0075\t00fc\t// u -> ü\n0079\t00ff\t// y -> ÿ\n0041\t00c4\t// A -> Ä\n0045\t00cb\t// E -> Ë\n0049\t00cf\t// I -> Ï\n004f\t00d6\t// O -> Ö\n0055\t00dc\t// U -> Ü\n0059\t0178\t// Y -> Ÿ\n0020\t00a8\t// space -> ¨\n\nDEADKEY\t02c6\n\n0061\t00e2\t// a -> â\n0065\t00ea\t// e -> ê\n0069\t00ee\t// i -> î\n006f\t00f4\t// o -> ô\n0075\t00fb\t// u -> û\n0079\t0177\t// y -> ŷ\n0063\t0109\t// c -> ĉ\n0041\t00c2\t// A -> Â\n0045\t00ca\t// E -> Ê\n0049\t00ce\t// I -> Î\n004f\t00d4\t// O -> Ô\n0055\t00db\t// U -> Û\n0059\t0176\t// Y -> Ŷ\n0043\t0108\t// C -> Ĉ\n0020\t02c6\t// space -> ˆ\n\nDEADKEY\t02dc\n\n0061\t00e3\t// a -> ã\n0065\t1ebd\t// e -> ẽ\n0069\t0129\t// i -> ĩ\n006f\t00f5\t// o -> õ\n0075\t0169\t// u -> ũ\n0079\t1ef9\t// y -> ỹ\n006e\t00f1\t// n -> ñ\n0041\t00c3\t// A -> Ã\n0045\t1ebc\t// E -> Ẽ\n0049\t0128\t// I -> Ĩ\n004f\t00d5\t// O -> Õ\n0055\t0168\t// U -> Ũ\n0059\t1ef8\t// Y -> Ỹ\n004e\t00d1\t// N -> Ñ\n0020\t02dc\t// space -> ˜\n\nKEYNAME\n\n01\tEsc\n0e\tBackspace\n0f\tTab\n1c\tEnter\n1d\tCtrl\n2a\tShift\n36\t\"Right Shift\"\n37\t\"Num *\"\n38\tAlt\n39\tSpace\n3a\t\"Caps Lock\"\n3b\tF1\n3c\tF2\n3d\tF3\n3e\tF4\n3f\tF5\n40\tF6\n41\tF7\n42\tF8\n43\tF9\n44\tF10\n45\tPause\n46\t\"Scroll Lock\"\n47\t\"Num 7\"\n48\t\"Num 8\"\n49\t\"Num 9\"\n4a\t\"Num -\"\n4b\t\"Num 4\"\n4c\t\"Num 5\"\n4d\t\"Num 6\"\n4e\t\"Num +\"\n4f\t\"Num 1\"\n50\t\"Num 2\"\n51\t\"Num 3\"\n52\t\"Num 0\"\n53\t\"Num Del\"\n54\t\"Sys Req\"\n57\tF11\n58\tF12\n7c\tF13\n7d\tF14\n7e\tF15\n7f\tF16\n80\tF17\n81\tF18\n82\tF19\n83\tF20\n84\tF21\n85\tF22\n86\tF23\n87\tF24\n\nKEYNAME_EXT\n\n1c\t\"Num Enter\"\n1d\t\"Right Ctrl\"\n35\t\"Num /\"\n37\t\"Prnt Scrn\"\n38\t\"Right Alt\"\n45\t\"Num Lock\"\n46\tBreak\n47\tHome\n48\tUp\n49\t\"Page Up\"\n4b\tLeft\n4d\tRight\n4f\tEnd\n50\tDown\n51\t\"Page Down\"\n52\tInsert\n53\tDelete\n54\t<00>\n56\tHelp\n5b\t\"Left Windows\"\n5c\t\"Right Windows\"\n5d\tApplication\n\nKEYNAME_DEAD\n\n0060\t\"GRAVE ACCENT\"\n00b4\t\"ACUTE ACCENT\"\n00a8\t\"DIAERESIS\"\n02c6\t\"CIRCUMFLEX ACCENT\"\n02dc\t\"TILDE\"\n\nDESCRIPTIONS\n\n0409\tEnglish (MagicBook)\n\nLANGUAGENAMES\n\n0409\tEnglish (United States)\n\nENDKBD\n"}];
+const LABEL = { rumagic: 'Русская (MagicBook)', usmagic: 'English (MagicBook)' };
+const OS = dump ? (dump.os === 'linux' ? 'linux' : 'windows') : (/Linux|X11|CrOS/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent) ? 'linux' : (/Windows/.test(navigator.userAgent) ? 'windows' : 'other'));
+const OSNAME = OS === 'linux' ? 'Linux' : OS === 'windows' ? 'Windows' : 'система';
+function lid(kbd, name) { return String(kbd || name || '').replace(/^kbd/i, '').toLowerCase(); }
+let layouts = [];            // [{name, rows:{sc:{exp,act,vk}}, dead:[...], diffs, problems, hasAct}]
+let cur = 0, src = 'act', selSc = null, liveLayer = 'base';
+let saved = { marks: {}, live: {}, combos: {}, note: '' };
+try { const s = JSON.parse(localStorage.getItem(STORE) || 'null'); if (s) saved = Object.assign(saved, s); } catch (e) {}
+function persist() { try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch (e) {} }
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function cps(t) { return Array.from(t).map(c => 'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')).join(' '); }
+function vis(t) { if (t === ' ') return '␣'; if (t === ' ') return '⍽'; if (t === ' ' || t === ' ') return '⎵'; if (t && t.codePointAt(0) < 32) return '^' + String.fromCharCode(t.codePointAt(0) + 64); return t; }
+function show(v, withCp) { if (!v || v.t == null) return '<span class="cp">—</span>'; let s = esc(vis(v.t)); if (v.dead) s = '<span class="warnt">' + s + ' ◌</span>'; if (withCp) s += ' <span class="cp">' + cps(v.t) + '</span>'; return s; }
+function same(a, b) { const na = !a || a.t == null, nb = !b || b.t == null; if (na || nb) return na && nb; return a.t === b.t && !!a.dead === !!b.dead; }
+
+// ---------- данные из dump.js ----------
+function fromDump(d) {
+  return (d.layouts || []).map(L => {
+    const rows = {};
+    (Array.isArray(L.rows) ? L.rows : [L.rows]).filter(Boolean).forEach(r => { rows[r.sc] = { vk: r.vkAct || r.vkExp, exp: r.exp || {}, act: r.act || {} }; });
+    const diffs = Array.isArray(L.diffs) ? L.diffs : (L.diffs ? [L.diffs] : []);
+    const dead = Array.isArray(L.deadkeys) ? L.deadkeys : (L.deadkeys ? [L.deadkeys] : []);
+    const problems = Array.isArray(L.problems) ? L.problems : (L.problems ? [L.problems] : []);
+    const id = lid(L.kbd, L.name);
+    return { name: LABEL[id] || L.name || L.kbd, id, klid: L.klid, kbd: L.kbd, file: L.klcFile, rows, diffs, dead, problems, notes: L.notes || [], hasAct: true };
+  });
+}
+
+// ---------- разбор .klc в браузере ----------
+function tok(t) {
+  if (t == null || t === '' || t === '-1') return null;
+  let dead = false; if (t.length > 1 && t.endsWith('@')) { dead = true; t = t.slice(0, -1); }
+  if (t === '%%') return null;
+  const s = (t.length >= 4 && /^[0-9a-f]+$/i.test(t)) ? String.fromCodePoint(parseInt(t, 16)) : t;
+  return { t: s, dead };
+}
+function parseKlc(text, file) {
+  const BY = { 0: 'base', 1: 'shift', 2: 'ctrl', 3: 'ctrlshift', 6: 'altgr', 7: 'shiftaltgr' };
+  const SECT = /^(KBD|COPYRIGHT|COMPANY|LOCALENAME|LOCALEID|VERSION|ATTRIBUTES|SHIFTSTATE|LAYOUT|DEADKEY|LIGATURE|KEYNAME|KEYNAME_EXT|KEYNAME_DEAD|DESCRIPTIONS|LANGUAGENAMES|ENDKBD)$/;
+  let sec = '', shifts = [], name = file, kbd = '', rows = {}, deadMap = {}, curDead = null;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.replace(/\/\/.*$/, '').trim(); if (!line) continue;
+    const t = line.split(/\s+/);
+    if (SECT.test(t[0])) { sec = t[0]; if (sec === 'KBD') { kbd = t[1]; const m = line.match(/"([^"]*)"/); if (m) name = m[1]; }
+      if (sec === 'DEADKEY') { curDead = tok(t[1]).t; deadMap[curDead] = []; } continue; }
+    if (sec === 'SHIFTSTATE') shifts.push(+t[0]);
+    else if (sec === 'LAYOUT') {
+      if (t[0] === '-1') continue;
+      const sc = t[0].toUpperCase().padStart(2, '0'); const exp = {};
+      shifts.forEach((st, i) => { if (BY[st]) exp[BY[st]] = tok(t[3 + i]); });
+      const cap = t[2];
+      if (cap !== 'SGCap') { const c = +cap, cb = c & 1, ca = c & 4;
+        exp.caps = cb ? exp.shift : exp.base; exp.capsshift = cb ? exp.base : exp.shift;
+        exp.capsaltgr = ca ? exp.shiftaltgr : exp.altgr; exp.capsshiftaltgr = ca ? exp.altgr : exp.shiftaltgr; }
+      rows[sc] = { vk: t[1], exp, act: {} };
+    } else if (sec === 'DEADKEY') { const b = tok(t[0]), r = tok(t[1]); if (b && r) deadMap[curDead].push({ dead: curDead, base: b.t, exp: r.t }); }
+  }
+  const dead = []; Object.values(deadMap).forEach(a => dead.push(...a));
+  const id = lid(kbd, name);
+  return { name: LABEL[id] || name, id, kbd, file, rows, diffs: [], dead, problems: [], notes: [], hasAct: false };
+}
+
+// ---------- отрисовка клавиатуры ----------
+function val(L, sc, layer, which) { const r = L.rows[sc]; if (!r) return null; const o = which === 'act' && L.hasAct ? r.act : r.exp; return o ? o[layer] : null; }
+function keyHasDiff(L, sc) { return L.diffs.some(d => d.sc === sc); }
+function glyph(v, cls) { if (!v || v.t == null) return ''; return `<span class="g ${cls}${v.dead ? ' dead' : ''}">${esc(vis(v.t))}</span>`; }
+
+function drawKbd(el, mode) {
+  const L = layouts[cur]; if (!L) { el.innerHTML = ''; return; }
+  let h = '';
+  for (const row of ROWS) {
+    h += '<div class="krow">';
+    for (const [id, w] of row) {
+      const style = w ? ` style="width:${w}px"` : '';
+      if (!/^[0-9A-F]{2}$/.test(id)) { h += `<div class="key mod"${style}>${esc(id)}</div>`; continue; }
+      const sc = id; let cls = 'key'; if (sc === '56') cls += ' iso';
+      let inner = '';
+      if (mode === 'engr') {
+        const w2 = src;
+        inner = glyph(val(L, sc, 'base', w2), 'b') + glyph(val(L, sc, 'shift', w2), 's') + glyph(val(L, sc, 'altgr', w2), 'a') + glyph(val(L, sc, 'shiftaltgr', w2), 'sa');
+        if (keyHasDiff(L, sc)) cls += ' diff';
+        const m = (saved.marks[L.id] || {})[sc]; if (m && m.status === 'ok') cls += ' m-ok'; if (m && m.status === 'bad') cls += ' m-bad';
+        if (selSc === sc) cls += ' sel';
+      } else {
+        const v = val(L, sc, liveLayer, 'act') || val(L, sc, liveLayer, 'exp');
+        inner = glyph(v, 'b');
+        const r = ((saved.live[L.id] || {})[sc] || {})[liveLayer];
+        if (r) cls += r.ok ? (r.dead ? ' t-dead' : ' t-ok') : ' t-bad';
+      }
+      h += `<div class="${cls}" data-sc="${sc}"${style}>${inner}<span class="sc">${sc}</span></div>`;
+    }
+    h += '</div>';
+  }
+  el.innerHTML = h;
+}
+
+// ---------- вкладка 1: гравировка ----------
+function drawPanel() {
+  const L = layouts[cur], p = $('keyPanel');
+  if (!L || !selSc) { p.innerHTML = '<span class="note">Выбери клавишу на схеме.</span>'; return; }
+  const r = L.rows[selSc];
+  let h = `<b>Клавиша ${selSc}</b> <span class="cp">${r ? esc(r.vk || '') : 'нет в .klc'}</span>`;
+  h += '<table><tr><th>Слой</th><th>.klc</th>' + (L.hasAct ? '<th>' + OSNAME + '</th>' : '') + '</tr>';
+  for (const ln of LAYERS.concat(['ctrl'])) {
+    const e = r ? r.exp[ln] : null, a = r && L.hasAct ? r.act[ln] : null;
+    if (ln === 'ctrl' && !(e && e.t != null)) continue;
+    const bad = L.hasAct && !same(e, a);
+    h += `<tr><td>${LT[ln]}</td><td class="c">${show(e, true)}</td>` + (L.hasAct ? `<td class="c ${bad ? 'badt' : ''}">${show(a, true)}${bad ? ' ✗' : ''}</td>` : '') + '</tr>';
+  }
+  h += '</table>';
+  const m = ((saved.marks[L.id] || {})[selSc]) || {};
+  h += `<div style="margin-top:12px"><b>Гравировка</b></div>
+    <div class="row" style="margin:6px 0"><button class="btn okb ${m.status === 'ok' ? 'on' : ''}" data-mark="ok">Совпадает</button>
+    <button class="btn badb ${m.status === 'bad' ? 'on' : ''}" data-mark="bad">Не совпадает</button>
+    <button class="btn" data-mark="">Снять отметку</button></div>
+    <input type="text" id="markNote" style="width:100%" placeholder="Что нарисовано на клавише / что должно быть" value="${esc(m.note || '')}">`;
+  p.innerHTML = h;
+  p.querySelectorAll('[data-mark]').forEach(b => b.onclick = () => setMark(b.dataset.mark));
+  $('markNote').oninput = e => { const mm = marksOf(); mm[selSc] = Object.assign(mm[selSc] || {}, { note: e.target.value }); if (!mm[selSc].status && e.target.value) mm[selSc].status = 'bad'; persist(); drawKbd($('kbdEngr'), 'engr'); updCount(); };
+}
+function marksOf() { const L = layouts[cur]; return saved.marks[L.id] = saved.marks[L.id] || {}; }
+function setMark(st) { const mm = marksOf(); if (!st) delete mm[selSc]; else mm[selSc] = Object.assign(mm[selSc] || {}, { status: st }); persist(); renderEngr(); }
+function allScs() { return ROWS.flat().map(x => x[0]).filter(id => /^[0-9A-F]{2}$/.test(id)); }
+function updCount() { const L = layouts[cur]; if (!L) return; const mm = saved.marks[L.id] || {}; const all = allScs();
+  const ok = all.filter(s => mm[s] && mm[s].status === 'ok').length, bad = all.filter(s => mm[s] && mm[s].status === 'bad').length;
+  $('markCount').textContent = `Отмечено ${ok + bad} из ${all.length}: совпадает ${ok}, не совпадает ${bad}`; }
+function renderEngr() { drawKbd($('kbdEngr'), 'engr'); drawPanel(); updCount(); }
+$('kbdEngr').addEventListener('click', e => { const k = e.target.closest('[data-sc]'); if (!k) return; selSc = k.dataset.sc; renderEngr(); });
+$('srcSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; src = b.dataset.src; $('srcSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderEngr(); });
+$('markAllOk').onclick = () => { const mm = marksOf(); allScs().forEach(s => { if (!mm[s]) mm[s] = { status: 'ok' }; }); persist(); renderEngr(); };
+
+// ---------- вкладка 2: живой тест ----------
+$('liveLayerSeg').innerHTML = LAYERS.map(l => `<button data-l="${l}" class="${l === liveLayer ? 'on' : ''}">${LT[l]}</button>`).join('');
+$('liveLayerSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; liveLayer = b.dataset.l;
+  $('liveLayerSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); renderLive(); });
+$('liveReset').onclick = () => { const L = layouts[cur]; delete saved.live[L.id]; delete saved.combos[L.id]; persist(); renderLive(); };
+
+let pendingDead = null;      // {t, sc, layer} — нажата мёртвая клавиша, ждём вторую
+let ctx = null;              // нажатие, для которого ждём введённый текст
+let ctxTimer = null;
+const held = new Set();      // какие клавиши-модификаторы зажаты (физически), для диагностики
+const MODS = ['ShiftLeft', 'ShiftRight', 'AltLeft', 'AltRight', 'ControlLeft', 'ControlRight', 'MetaLeft', 'MetaRight', 'CapsLock'];
+const MODNAME = { ShiftLeft: 'лев.Shift', ShiftRight: 'прав.Shift', AltLeft: 'лев.Alt', AltRight: 'прав.Alt', ControlLeft: 'лев.Ctrl', ControlRight: 'прав.Ctrl', MetaLeft: 'Win', MetaRight: 'Win', CapsLock: 'CapsLock' };
+function linuxCapsOk(L, sc, layer, got) {
+  // Linux: CapsLock + правый Alt меняет регистр букв этого слоя — не ошибка
+  if (OS !== 'linux' || (layer !== 'capsaltgr' && layer !== 'capsshiftaltgr')) return false;
+  const r = L.rows[sc]; if (!r || !got || got.t == null) return false;
+  const cand = [r.exp.altgr, r.exp.shiftaltgr].filter(Boolean).map(v => v.t);
+  const e = r.exp[layer]; if (e && e.t) cand.push(e.t.toUpperCase());
+  return cand.includes(got.t);
+}
+function expectedFor(L, sc, layer) { const r = L.rows[sc]; if (!r) return null; return (L.hasAct ? r.act[layer] : null) || r.exp[layer] || null; }
+function layerOf(e) {
+  const altgr = e.getModifierState('AltGraph') || (e.ctrlKey && e.altKey);
+  const caps = e.getModifierState('CapsLock');
+  if ((e.ctrlKey || e.metaKey) && !altgr) return null;
+  let n = (caps ? 'caps' : '') + (e.shiftKey ? 'shift' : '') + (altgr ? 'altgr' : '');
+  return n || 'base';
+}
+function heldText() { const a = [...held].map(c => MODNAME[c] || c); return a.length ? a.join(' + ') : 'без модификаторов'; }
+function flashKey(sc) { const k = $('kbdLive').querySelector(`[data-sc="${sc}"]`); if (k) { k.classList.add('flash'); setTimeout(() => k.classList.remove('flash'), 250); } }
+const box = $('livebox');
+box.addEventListener('keyup', e => { if (MODS.includes(e.code)) held.delete(e.code); });
+box.addEventListener('blur', () => held.clear());
+box.addEventListener('keydown', e => {
+  if (MODS.includes(e.code)) { held.add(e.code); return; }
+  const sc = CODE2SC[e.code];
+  if (!sc) {
+    if (e.key === 'Tab' || e.key === 'Escape') return;
+    $('lastkey').innerHTML = `<div>Клавиша вне раскладки: <b>${esc(e.code || '?')}</b> (${esc(e.key)})</div><div class="note">Зажато: ${esc(heldText())}</div>`;
+    if (e.key === 'Enter' || e.key === 'Backspace') e.preventDefault();
+    return;
+  }
+  const layer = layerOf(e); if (!layer) return;
+  const L = layouts[cur];
+  flashKey(sc);
+  const expD = expectedFor(L, sc, layer);
+  if (e.key === 'Dead' || (e.key === 'Process' && expD && expD.dead && !pendingDead)) {
+    const exp = expD;
+    const ok = !!(exp && exp.dead);
+    const lv = saved.live[L.id] = saved.live[L.id] || {};
+    (lv[sc] = lv[sc] || {})[layer] = { layer, exp, got: { t: 'Dead', dead: true }, key: 'Dead', ok, dead: true };
+    pendingDead = ok ? { t: exp.t, sc, layer } : null;
+    persist();
+    $('lastkey').innerHTML = `<div>Клавиша <b>${sc}</b>, слой <b>${LT[layer]}</b> <span class="note">(${esc(heldText())})</span></div>
+      <div>пришло <span class="big warnt">мёртвая</span> ожидалось <span class="big">${show(exp)}</span> ${ok ? '<span class="pill ok">верно</span>' : '<span class="pill bad">не совпадает</span>'}</div>
+      ${ok ? '<div class="note">Теперь нажми букву (или пробел) — проверится сочетание.</div>' : ''}`;
+    if (liveLayer !== layer) { liveLayer = layer; syncLayerSeg(); }
+    renderLive();
+    return;
+  }
+  // обычная клавиша: ждём, что реально введётся в поле (так видно и результат сочетаний)
+  clearTimeout(ctxTimer);
+  ctx = { sc, layer, key: e.key, code: e.code, held: heldText(), dead: pendingDead };
+  pendingDead = null;
+  box.value = '';
+  ctxTimer = setTimeout(() => finish(null), 150);   // ничего не ввелось
+});
+box.addEventListener('input', e => { if (e.isComposing) return; deliver(box.value); });
+box.addEventListener('compositionend', e => { deliver(e.data || box.value); });
+// Текст пришёл в поле. В Linux (IBus) вторая клавиша мёртвого сочетания часто приходит без keydown —
+// тогда сопоставляем по результату: какое сочетание этой мёртвой клавиши даёт такой символ.
+function deliver(text) {
+  if (ctx) { clearTimeout(ctxTimer); finish(text); }
+  else if (pendingDead && text) finishDeadByText(text);
+  setTimeout(() => { box.value = ''; }, 0);
+}
+function finishDeadByText(text) {
+  const L = layouts[cur], dk = pendingDead.t; pendingDead = null;
+  const combo = L.dead.find(d => d.dead === dk && d.exp === text);
+  const SPACE_STD = { '´': "'", '¨': '"', 'ˆ': '^', '˜': '~' };
+  const sp = L.dead.find(d => d.dead === dk && d.base === ' ');
+  let msg;
+  if (combo) {
+    (saved.combos[L.id] = saved.combos[L.id] || {})[dk + '+' + combo.base] = { dead: dk, base: combo.base, exp: combo.exp, got: text, ok: true, defined: true };
+    msg = `<div>Сочетание <span class="big">${esc(dk)}</span> + <span class="big">${esc(vis(combo.base))}</span> → введено <span class="big">${esc(vis(text))}</span> <span class="pill ok">верно</span></div>`;
+  } else if (OS === 'linux' && sp && text === SPACE_STD[dk]) {
+    (saved.combos[L.id] = saved.combos[L.id] || {})[dk + '+ '] = { dead: dk, base: ' ', exp: sp.exp, got: text, ok: true, defined: true };
+    msg = `<div>Сочетание <span class="big">${esc(dk)}</span> + пробел → введено <span class="big">${esc(text)}</span> <span class="pill ok">верно</span></div>
+      <div class="note">В Linux (IBus) мёртвая клавиша + пробел даёт ${esc(text)} — стандартное поведение. Сам знак ${esc(sp.exp)} — на Shift + правый Alt + та же клавиша.</div>`;
+  } else {
+    msg = `<div>После мёртвой <span class="big">${esc(dk)}</span> введено <span class="big">${esc(vis(text))}</span></div>
+      <div class="note">Такого сочетания в списке нет — если нажимали букву из списка и пришло не то, это ошибка; запишите её в комментарий.</div>`;
+  }
+  persist(); $('lastkey').innerHTML = msg; renderLive();
+}
+function finish(text) {
+  const c = ctx; ctx = null; if (!c) return;
+  const L = layouts[cur]; const sc = c.sc, layer = c.layer;
+  const typed = text != null && text !== '' ? text : (c.key && c.key.length <= 2 ? c.key : '');
+  let msg = '';
+  if (c.dead) {
+    const caps = layer.startsWith('caps');
+    const r = L.rows[sc]; const base = r ? ((r.exp[layer] || {}).t || '') : '';
+    const combo = L.dead.find(d => d.dead === c.dead.t && d.base === base);
+    if (!combo) {
+      msg = `<div>${esc(c.dead.t)} + ${esc(vis(base) || '?')} → введено <span class="big">${esc(vis(typed)) || '—'}</span></div>
+        <div class="note">Такого сочетания нет в раскладке — не проверяется и ошибкой не считается.
+        Проверять нужно только сочетания из списка справа (буквы и пробел).${caps ? ' И лучше с выключенным CapsLock.' : ''}</div>`;
+      $('lastkey').innerHTML = msg; return;
+    }
+    const want = combo.exp;
+    const SPACE_STD = { '´': "'", '¨': '"', 'ˆ': '^', '˜': '~' };
+    const linuxSpace = OS === 'linux' && base === ' ' && typed === SPACE_STD[c.dead.t];
+    const ok = typed === want || linuxSpace;
+    (saved.combos[L.id] = saved.combos[L.id] || {})[c.dead.t + '+' + base] = { dead: c.dead.t, base, exp: want, got: typed, ok, defined: true };
+    msg = `<div>Сочетание <span class="big">${esc(c.dead.t)}</span> + <span class="big">${esc(vis(base))}</span> → введено <span class="big">${esc(vis(typed)) || '—'}</span>,
+      ожидалось <span class="big">${esc(vis(want))}</span> ${ok ? '<span class="pill ok">верно</span>' : '<span class="pill bad">ошибка</span>'}</div>
+      ${linuxSpace ? `<div class="note">В Linux (IBus) мёртвая клавиша + пробел даёт ${esc(typed)} — это стандартное поведение, не ошибка. Сам знак ${esc(want)} — на Shift + правый Alt + та же клавиша.</div>` : ''}`;
+  } else {
+    const exp = expectedFor(L, sc, layer);
+    const got = { t: typed || null, dead: false };
+    const ok = same(exp, got) || linuxCapsOk(L, sc, layer, got);
+    const lv = saved.live[L.id] = saved.live[L.id] || {}; (lv[sc] = lv[sc] || {})[layer] = { layer, exp, got, key: typed, ok, dead: false, held: c.held };
+    msg = `<div>Клавиша <b>${sc}</b> (${esc(c.code)}), слой <b>${LT[layer]}</b> <span class="note">(${esc(c.held)})</span></div>
+      <div>введено <span class="big">${typed ? esc(vis(typed)) : '—'}</span>
+      ожидалось <span class="big">${show(exp)}</span> ${ok ? '<span class="pill ok">верно</span>' : '<span class="pill bad">не совпадает</span>'}</div>`;
+    if (liveLayer !== layer) { liveLayer = layer; syncLayerSeg(); }
+  }
+  persist(); $('lastkey').innerHTML = msg; renderLive();
+}
+function syncLayerSeg() { $('liveLayerSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.l === liveLayer)); }
+
+// ---------- список мёртвых клавиш (наглядно) ----------
+function deadKeyOf(L, ch) {
+  // какая клавиша даёт эту мёртвую: ищем в слое прав.Alt
+  for (const sc in L.rows) { const v = L.rows[sc].exp.altgr; if (v && v.dead && v.t === ch) {
+    const code = Object.keys(CODE2SC).find(c => CODE2SC[c] === sc) || sc;
+    const name = code.replace(/^Key/, '').replace('Backquote', '` (слева от 1)');
+    return name; } }
+  return '?';
+}
+function renderDeadGuide(L) {
+  const el = $('deadGuide'); if (!el) return;
+  const card = $('deadCard');
+  if (!L || !L.dead.length) { card.classList.add('hide'); return; }
+  card.classList.remove('hide');
+  const done = saved.combos[L.id] || {};
+  const NAMES = { '´': 'акут', '`': 'гравис', '¨': 'умляут', 'ˆ': 'циркумфлекс', '˜': 'тильда' };
+  const SPACE_STD = { '´': "'", '¨': '"', 'ˆ': '^', '˜': '~' };
+  const groups = {}; L.dead.forEach(d => (groups[d.dead] = groups[d.dead] || []).push(d));
+  let h = '';
+  for (const dk in groups) {
+    const list = groups[dk].slice().sort((a, b) => (a.base === ' ') - (b.base === ' ') || (a.base === a.base.toUpperCase()) - (b.base === b.base.toUpperCase()) || a.base.localeCompare(b.base));
+    const doneN = list.filter(d => done[d.dead + '+' + d.base]).length;
+    h += `<div class="dgrp"><h4>${esc(dk)} ${NAMES[dk] || ''} — правый Alt + <span class="k">${esc(deadKeyOf(L, dk))}</span>, отпустить, затем: <span class="note">(${doneN} из ${list.length})</span></h4><div class="tiles">`;
+    for (const d of list) {
+      const r = done[d.dead + '+' + d.base]; const cls = !r ? '' : r.ok ? ' ok' : ' bad';
+      const isSp = d.base === ' ', up = !isSp && d.base !== d.base.toLowerCase();
+      const how = isSp ? 'пробел' : up ? 'Shift + ' + d.base.toLowerCase() : d.base;
+      const res = isSp && OS === 'linux' ? `${esc(d.exp)} <span class="note">(Linux: ${esc(SPACE_STD[dk] || d.exp)})</span>` : esc(d.exp);
+      h += `<div class="tile${cls}" title="${esc(r ? 'введено: ' + (r.got || '—') : 'ещё не проверено')}"><span class="how">${esc(how)}</span><b>${res}</b></div>`;
+    }
+    h += '</div></div>';
+  }
+  el.innerHTML = h;
+}
+
+// ---------- поле для мёртвых клавиш: отмечаем по появившимся символам ----------
+(function () {
+  const db = $('deadBox'); if (!db) return;
+  let last = null;
+  function scan() {
+    const L = layouts[cur]; if (!L || !L.dead.length) return;
+    const text = db.value; if (text === last) return; last = text;
+    const SPACE_STD = { '´': "'", '¨': '"', 'ˆ': '^', '˜': '~' };
+    const done = saved.combos[L.id] = saved.combos[L.id] || {};
+    let changed = false;
+    for (const d of L.dead) {
+      const key = d.dead + '+' + d.base; if (done[key] && done[key].ok) continue;
+      let hit = text.includes(d.exp);
+      if (!hit && d.base === ' ' && OS === 'linux' && SPACE_STD[d.dead]) hit = text.includes(SPACE_STD[d.dead]) && text.split(SPACE_STD[d.dead]).length - 1 > 0;
+      if (hit) { done[key] = { dead: d.dead, base: d.base, exp: d.exp, got: d.base === ' ' && !text.includes(d.exp) ? SPACE_STD[d.dead] : d.exp, ok: true, defined: true }; changed = true; }
+    }
+    if (changed) { persist(); renderLive(); }
+  }
+  ['input', 'compositionend', 'keyup', 'change'].forEach(ev => db.addEventListener(ev, () => setTimeout(scan, 0)));
+  setInterval(scan, 400);   // на случай, если браузер вообще не сообщает о вводе через IBus
+  $('deadClear').onclick = () => { db.value = ''; last = null; db.focus(); };
+})();
+function liveStats(L) {
+  const lv = saved.live[L.id] || {}; let need = 0, done = 0, bad = 0; const per = {};
+  for (const ln of LAYERS) per[ln] = { need: 0, done: 0 };
+  for (const sc of allScs()) for (const ln of LAYERS) {
+    const e = expectedFor(L, sc, ln); if (!e || e.t == null) continue; need++; per[ln].need++;
+    const r = (lv[sc] || {})[ln]; if (r) { done++; per[ln].done++; if (!r.ok) bad++; }
+  }
+  const combos = Object.values(saved.combos[L.id] || {});
+  return { need, done, bad, per, combos };
+}
+function renderLive() {
+  const L = layouts[cur]; if (!L) return; drawKbd($('kbdLive'), 'live');
+  const s = liveStats(L);
+  let h = `<div>Проверено <b>${s.done}</b> из ${s.need} (клавиша × слой), ошибок <b class="${s.bad ? 'badt' : ''}">${s.bad}</b></div><table>`;
+  for (const ln of LAYERS) h += `<tr><td>${LT[ln]}</td><td>${s.per[ln].done} / ${s.per[ln].need}</td></tr>`;
+  h += '</table>';
+  const cOk = s.combos.filter(c => c.ok).length;
+  if (L.dead.length) h += `<div style="margin-top:8px"><b>Мёртвые клавиши</b>: проверено ${s.combos.length} из ${L.dead.length}, ошибок ${s.combos.length - cOk} — список ниже</div>`;
+  renderDeadGuide(L);
+  $('liveStats').innerHTML = h;
+  const errs = [], lv = saved.live[L.id] || {};
+  for (const sc in lv) for (const ln in lv[sc]) { const r = lv[sc][ln]; if (!r.ok) errs.push(`<tr><td>${sc}</td><td>${LT[ln]}</td><td class="c">${show(r.exp, true)}</td><td class="c badt">${r.dead ? 'мёртвая' : esc(vis(r.key))} <span class="cp">${r.dead ? '' : cps(r.key)}</span></td></tr>`); }
+  for (const c of s.combos) if (!c.ok) errs.push(`<tr><td colspan="2">${esc(c.dead)} + ${esc(vis(c.base))}</td><td class="c">${esc(vis(c.exp))}</td><td class="c badt">${esc(vis(c.got))}</td></tr>`);
+  $('liveErrors').innerHTML = errs.length ? '<table><tr><th>Клавиша</th><th>Слой</th><th>Ожидалось</th><th>Пришло</th></tr>' + errs.join('') + '</table>' : 'Пока нет.';
+}
+
+// ---------- вкладка 3: отчёт системы ----------
+function renderWin() {
+  const L = layouts[cur];
+  if (!dump) { $('winSummary').innerHTML = 'Отчёта нет. Он появляется, если открыть страницу через проверку: в Windows — <code>3_check\\run_test.cmd</code>, в Linux — <code>./check.sh</code>. Скрипт сам «нажмёт» все клавиши установленной раскладки во всех слоях и покажет здесь, что выдаёт система.'; $('winDiffs').innerHTML = $('winDead').innerHTML = ''; $('winLog').textContent = ''; return; }
+  const sys = dump.system || {};
+  let h = `<div><b>${esc(sys.product || '')}</b> ${esc(sys.displayVersion || '')}, сборка ${esc(sys.build || '')}` + (sys.oemModel ? `, OEM: ${esc(sys.oemModel)}` : '') + `</div>`;
+  h += OS === 'linux' ? `<div class="note">Раскладка: ${esc(L.name)} · .klc: ${esc(L.file || '')}</div>`
+    : `<div class="note">Раскладка: ${esc(L.name)} · KLID ${esc(L.klid || '—')} · ${esc(L.kbd || '')}.dll · .klc: ${esc(L.file || '')}</div>`;
+  h += L.problems.length ? '<ul>' + L.problems.map(p => `<li class="badt">${esc(p)}</li>`).join('') + '</ul>' : '<div class="okt">Установка и загрузка — без замечаний.</div>';
+  if (L.notes && L.notes.length) h += '<ul>' + L.notes.map(p => `<li class="note">${esc(p)}</li>`).join('') + '</ul>';
+  $('winSummary').innerHTML = h;
+  $('winDiffs').innerHTML = L.diffs.length ? '<table><tr><th>Клавиша</th><th>VK</th><th>Слой</th><th>.klc</th><th>' + OSNAME + '</th></tr>' + L.diffs.map(d =>
+    `<tr><td>${esc(d.sc)}</td><td>${esc(d.vk || '')}</td><td>${LT[d.layer] || esc(d.layer)}</td><td class="c">${d.layer === 'VK' ? esc(d.exp) : show(d.exp, true)}</td><td class="c badt">${d.layer === 'VK' ? esc(d.act) : show(d.act, true)}</td></tr>`).join('') + '</table>'
+    : `<div class="okt">Нет: ${OSNAME} выдаёт ровно то, что записано в .klc.</div>`;
+  const bad = L.dead.filter(d => d.ok === false), skip = L.dead.filter(d => d.ok == null);
+  $('winDead').innerHTML = !L.dead.length ? '<div class="note">В .klc нет мёртвых клавиш.</div>' :
+    `<div>${L.dead.length - bad.length - skip.length} из ${L.dead.length} верно` + (skip.length ? `, ${skip.length} пропущено` : '') + '</div>' +
+    (bad.length ? '<table><tr><th>Знак</th><th>Буква</th><th>Ожидалось</th><th>' + OSNAME + '</th><th></th></tr>' + bad.map(d => `<tr><td class="c">${esc(d.dead)}</td><td class="c">${esc(vis(d.base))}</td><td class="c">${esc(vis(d.exp))}</td><td class="c badt">${d.act == null ? '—' : esc(vis(d.act))}</td><td class="note">${esc(d.note || '')}</td></tr>`).join('') + '</table>' : '');
+  $('winLog').textContent = (dump.log || []).join('\n');
+}
+
+// ---------- вкладка 4: сохранение ----------
+function buildResult() {
+  const out = { tool: 'keyboard_check.html', saved: new Date().toISOString(), userAgent: navigator.userAgent, note: saved.note,
+    os: OS, system: dump ? dump.system : null, layouts: [] };
+  for (const L of layouts) {
+    const mm = saved.marks[L.id] || {};
+    const marks = allScs().filter(s => mm[s]).map(s => ({ sc: s, status: mm[s].status, note: mm[s].note || '',
+      klc: { base: (L.rows[s] || { exp: {} }).exp.base, shift: (L.rows[s] || { exp: {} }).exp.shift } }));
+    const lv = saved.live[L.id] || {}; const liveErr = [];
+    for (const sc in lv) for (const ln in lv[sc]) if (!lv[sc][ln].ok) liveErr.push(Object.assign({ sc, layer: ln }, lv[sc][ln]));
+    const st = liveStats(L);
+    out.layouts.push({ name: L.name, klid: L.klid, kbd: L.kbd, hasSystemReport: L.hasAct, windowsProblems: L.problems, windowsDiffs: L.diffs.length,
+      engraving: { marked: marks.length, of: allScs().length, mismatches: marks.filter(m => m.status === 'bad'), all: marks },
+      live: { checked: st.done, of: st.need, errors: liveErr, combos: st.combos } });
+  }
+  return out;
+}
+function summaryText() {
+  const r = buildResult(); const lines = [];
+  lines.push(r.system ? `${r.system.product || ''} ${r.system.displayVersion || ''} (${r.system.build || ''})` : `Система: ${OSNAME}`);
+  for (const L of r.layouts) {
+    lines.push('', `## ${L.name}`);
+    if (L.hasSystemReport) lines.push(`${OSNAME} против .klc: ${L.windowsDiffs ? 'отличий ' + L.windowsDiffs : 'совпадает'}` + (L.windowsProblems.length ? '; проблемы: ' + L.windowsProblems.join('; ') : ''));
+    else lines.push(`${OSNAME}: отчёта проверки нет (страница открыта без скрипта)`);
+    lines.push(`Гравировка: отмечено ${L.engraving.marked}/${L.engraving.of}, не совпадает ${L.engraving.mismatches.length}`);
+    for (const m of L.engraving.mismatches) lines.push(`  ${m.sc} (${m.klc.base ? m.klc.base.t : '—'}/${m.klc.shift ? m.klc.shift.t : '—'}): ${m.note}`);
+    lines.push(`Живой тест: ${L.live.checked}/${L.live.of}, ошибок ${L.live.errors.length}; сочетаний ${L.live.combos.length}, ошибок ${L.live.combos.filter(c => !c.ok).length}`);
+    for (const e of L.live.errors) lines.push(`  ${e.sc} ${LT[e.layer]}: ожидалось ${e.exp ? e.exp.t : '—'}, пришло ${e.dead ? 'мёртвая' : e.key}`);
+  }
+  if (r.note) lines.push('', 'Комментарий: ' + r.note);
+  return lines.join('\n');
+}
+function renderOut() { $('generalNote').value = saved.note || ''; $('summaryText').textContent = summaryText(); }
+$('generalNote').oninput = e => { saved.note = e.target.value; persist(); $('summaryText').textContent = summaryText(); };
+$('saveJson').onclick = () => {
+  const blob = new Blob([JSON.stringify(buildResult(), null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'keyboard_check_result.json'; document.body.appendChild(a); a.click(); a.remove();
+};
+$('copyText').onclick = async () => { try { await navigator.clipboard.writeText(summaryText()); $('copyMsg').textContent = 'Скопировано'; } catch (e) { $('copyMsg').textContent = 'Не удалось — выдели текст ниже вручную'; } };
+
+// ---------- общее ----------
+function renderAll() {
+  const L = layouts[cur];
+  const b = $('layoutBadge');
+  if (L && L.hasAct) b.innerHTML = L.problems.length || L.diffs.length ? `<span class="pill bad">${OSNAME}: замечаний — ${L.problems.length + L.diffs.length}</span>` : `<span class="pill ok">${OSNAME} = .klc</span>`;
+  else b.innerHTML = L ? '<span class="pill warn">эталон без отчёта системы</span>' : '';
+  renderEngr(); renderLive(); renderWin(); renderOut();
+}
+function setLayouts(list) {
+  layouts = list; cur = 0; selSc = null;
+  $('layoutSel').innerHTML = layouts.map((L, i) => `<option value="${i}">${esc(L.name)}</option>`).join('');
+  renderAll();
+}
+$('layoutSel').onchange = e => { cur = +e.target.value; selSc = null; pendingDead = null; renderAll(); };
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  $('tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  ['engr', 'live', 'win', 'out'].forEach(t => $('tab-' + t).classList.toggle('hide', t !== b.dataset.tab));
+  if (b.dataset.tab === 'out') renderOut();
+  if (b.dataset.tab === 'live') $('livebox').focus(); });
+$('klcfiles').onchange = async e => {
+  const list = [];
+  for (const f of e.target.files) {
+    const buf = await f.arrayBuffer(); const u8 = new Uint8Array(buf);
+    const enc = (u8[0] === 0xFF && u8[1] === 0xFE) ? 'utf-16le' : (u8[0] === 0xFE && u8[1] === 0xFF) ? 'utf-16be' : 'utf-8';
+    list.push(parseKlc(new TextDecoder(enc).decode(buf), f.name));
+  }
+  $('srcline').textContent = 'Источник: файлы .klc, загруженные вручную (без отчёта системы)';
+  src = 'exp'; setLayouts(list);
+};
+
+document.querySelectorAll('.osn').forEach(x => x.textContent = OSNAME);
+$('srcAct').textContent = 'Как работает в ' + (OS === 'other' ? 'системе' : OSNAME);
+if (OS === 'linux') $('linuxCapsNote').classList.remove('hide');
+if (dump) {
+  $('srcline').textContent = `Отчёт проверки (${OSNAME}) от ${dump.generated || ''}`;
+  setLayouts(fromDump(dump));
+} else {
+  $('loadcard').classList.remove('hide');
+  $('srcline').textContent = 'Эталон: встроенные раскладки «Русская (MagicBook)» и «English (MagicBook)» · отчёта системы нет';
+  src = 'exp'; $('srcSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.src === 'exp'));
+  $('srcAct').disabled = true; $('srcAct').title = 'Появится после запуска проверки';
+  setLayouts(EMBEDDED_KLC.map(k => parseKlc(k.text, k.file)));
+}
+})();
+</script>
+</body>
+</html>

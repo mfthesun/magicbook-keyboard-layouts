@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+magicbook-keyboard-layouts.zip
+ibus-log.txt
+Linux/dump.js
