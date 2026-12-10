@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XKB and lint tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends x11-xkb-utils xkb-data shellcheck python3
+      - name: Check shell scripts
+        run: |
+          bash -n Linux/install.sh Linux/uninstall.sh Linux/check.sh Linux/tools/test_install_uninstall.sh
+          shellcheck -S error Linux/install.sh Linux/uninstall.sh Linux/check.sh Linux/tools/test_install_uninstall.sh
+      - name: Run install/uninstall and XKB verification tests
+        run: bash Linux/tools/test_install_uninstall.sh
