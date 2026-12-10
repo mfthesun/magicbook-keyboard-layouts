@@ -26,3 +26,7 @@
   ```
 
 Подробности по Linux и Windows — в [README.txt](README.txt), [Linux/README.txt](Linux/README.txt) и [Windows/README.txt](Windows/README.txt).
+
+## Лицензия
+
+`MIT` — см. [LICENSE](LICENSE).
